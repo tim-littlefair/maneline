@@ -68,9 +68,8 @@ WORKDIR /home/maneline
 
 ENV DEBIAN_FRONTEND noninteractive
 
-#RUN rm -f /var/lib/apt/lists/*
-#RUN sed -e s^http://ports.ubuntu.com/ubuntu-ports^https://mirror.aarnet.edu.au/pub/ubuntu/ports^ -i /etc/apt/sources.list.d/ubuntu.sources
-#RUN cat /etc/apt/sources.list.d/ubuntu.sources
+RUN sed -e 's/^Components: main$/Components: main non-free-firmware/' -i /etc/apt/sources.list.d/debian.sources
+RUN cat /etc/apt/sources.list.d/debian.sources
 
 RUN apt-get update
 
@@ -143,7 +142,8 @@ COPY ./ble-python-scripts ./ble-python-scripts
 #RUN curl --no-progress-meter -L https://github.com/bluez/bluez/archive/refs/tags/5.88.zip -o bluez-5.88.zip
 #RUN unzip bluez-5.88.zip
 #RUN sh ./mmp_scripts/build_bluez.sh bluez-5.88 /var/run/maneline
-RUN apt-get install -y --install-recommends --no-install-suggests bluez bluez-tools dbus-bin
+RUN apt-get install -y --install-recommends --no-install-suggests \
+    bluez bluez-firmware bluez-tools dbus-bin
 
 # candidates for adding to the initial baseline
 RUN apt-get install -y --no-install-recommends --no-install-suggests \
@@ -153,5 +153,8 @@ RUN python3 -m venv python.venv
 RUN python.venv/bin/python -m pip install bleak watchdog
 
 RUN sed -e "s/#Experimental = false/Experimental = true/p" -i /etc/bluetooth/main.conf
+
+RUN apt list --installed > apt_install_list.txt
+
 
 CMD [ "./run.sh" ]

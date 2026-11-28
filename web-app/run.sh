@@ -97,6 +97,8 @@ do
     fi
 done
 
+sync ; sync
+
 if [ ! -z $lcd_ui_manager_pid ]
 then
   kill $lcd_ui_manager_pid
@@ -104,6 +106,8 @@ fi
 
 # Allow the background sleep/curl subprocess to return its status
 wait
+
+sync ; sync
 
 echo "The Pegasus/CLI container will exit in $exit_wait_sleep_length seconds"
 sleep $exit_wait_sleep_length
