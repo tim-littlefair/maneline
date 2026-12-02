@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="480"
+   height="320"
+   viewBox="0 0 480 320"
+   version="2.0"
+   id="svg5"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css?family=Josefin+Sans');
+      @font-face {
+        font-family: "Josefin+Sans";
+      }
+      text, tspan {
+        font-family: "Josefin+Sans", sans-serif;
+      }
+    </style>
+  </defs>
+
+  <g id="layer1">
+    <rect
+        style="fill:#eee"
+        id="icon"
+        width="480.0"
+        height="320.0"
+        x="0.0"
+        y="0.0" />
+    <image
+        href="data:image/png;base64,"
+        width="100px"
+        height="100px"
+        x="10.0px"
+        y="10.0px"
+    />
+    <text
+        style="font-size:13px;fill:#a11">
+      <tspan
+          x="10.0"
+          y="130.0">Maneline @swversion</tspan>
+    </text>
+    <text
+        style="font-size:13px;fill:#a11">
+      <tspan
+          x="10.0"
+          y="150.0">@ampname</tspan>
+    </text>
+    <text
+        style="font-size:13px;fill:#a11">
+      <tspan
+          x="10.0"
+          y="170.0">@fwversion</tspan>
+    </text>
+    <image
+        href="data:image/png;base64,"
+        width="100px"
+        height="100px"
+        x="370.0"
+        y="10.0"
+    />
+    <text
+        style="font-size:13px;fill:#11a">
+      <tspan
+          x="370.0"
+          y="130.0">http://</tspan>
+    </text>
+    <text
+        style="font-size:13px;fill:#11a">
+      <tspan
+          x="370.0"
+          y="150.0">127.0.0.1</tspan>
+    </text>
+    <text
+        style="font-size:13px;fill:#11a">
+      <tspan
+          x="370.0"
+          y="170.0">:8080</tspan>
+    </text>
+    <rect
+        style="fill:#111"
+        x="120.0"
+        y="10.0"
+        width="240.0"
+        height="170.0"
+    />
+    <text
+      style="font-size:70px;fill:#fff"
+      text-anchor="middle"
+      x="240.0"
+      y="70.0"
+    >##</text>
+    <text
+        style="font-size:36px; fill:#fff"
+        text-anchor="middle"
+        x="240.0"
+        y="110.0"
+    >@psname1</text>
+    <text
+        style="font-size:36px; fill:#fff"
+        text-anchor="middle"
+        x="240.0"
+        y="160.0"
+    >@psname2</text>
+    <rect style="fill:#ccc"
+          x="10.0"
+          y="190.0"
+          width="460.0"
+          height="120.0"
+    />
+    <text style="font-size:10px;fill:#333"
+          text-anchor="left"
+          x="20.0"
+          y="204.0"
+          width="440.0"
+    >@psline1</text>
+
+    <text style="font-size:10px;fill:#333"
+          text-anchor="left"
+          x="20.0"
+          y="220.0"
+          width="440.0"
+    >@psline2</text>
+
+    <text style="font-size:10px;fill:#333"
+          text-anchor="left"
+          x="20.0"
+          y="236.0"
+          width="440.0"
+    >@psline3</text>
+
+    <text style="font-size:10px;fill:#333"
+          text-anchor="left"
+          x="20.0"
+          y="252.0"
+          width="440.0"
+    >@psline4</text>
+
+    <text style="font-size:10px;fill:#333"
+          text-anchor="left"
+          x="20.0"
+          y="268.0"
+          width="440.0"
+    >@psline5</text>
+
+    <text style="font-size:10px;fill:#333"
+          text-anchor="left"
+          x="20.0"
+          y="284.0"
+          width="440.0"
+    >@psline6</text>
+
+    <text style="font-size:10px;fill:#333"
+          text-anchor="left"
+          x="20.0"
+          y="300.0"
+          width="440.0"
+    >@psline7</text>
+
+  </g>
+  <metadata
+     id="metadata9">
+    <rdf:RDF>
+      <cc:License
+         rdf:about="http://creativecommons.org/licenses/by-nd/4.0/">
+        <cc:permits
+           rdf:resource="http://creativecommons.org/ns#Reproduction" />
+        <cc:permits
+           rdf:resource="http://creativecommons.org/ns#Distribution" />
+        <cc:requires
+           rdf:resource="http://creativecommons.org/ns#Notice" />
+        <cc:requires
+           rdf:resource="http://creativecommons.org/ns#Attribution" />
+      </cc:License>
+      <cc:Work
+         rdf:about="">
+        <cc:license
+           rdf:resource="http://creativecommons.org/licenses/by-nd/4.0/" />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+</svg>

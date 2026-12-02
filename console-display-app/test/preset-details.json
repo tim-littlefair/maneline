@@ -1,0 +1,65 @@
+{
+    "psline1": "FiveBandEq1",
+    "psname_full": "SOLO    MIDBOOST",
+    "psline2": "Passthru",
+    "psline5": "SmallRoom",
+    "psline3": "Silvertone",
+    "psline4": "TapeDelayLite",
+    "psslot": "08",
+    "dspUnits": [
+        {
+            "bypass": false,
+            "high": 0,
+            "low": 0,
+            "highmid": 1.5,
+            "name": "FiveBandEq1",
+            "mid": 11.000001,
+            "lowmid": 2.5,
+            "type": "stomp",
+            "bypassType": "Post",
+            "gain": 0
+        },
+        {
+            "name": "Passthru",
+            "type": "mod"
+        },
+        {
+            "volume": -18.225922,
+            "bass": 0.662745,
+            "gateDetectorPosition": "jack",
+            "cabsimType": "57dlx",
+            "bias": 0.5,
+            "name": "Silvertone",
+            "gatePreset": "off",
+            "sag": "match",
+            "mid": 0.898039,
+            "type": "amp",
+            "treb": 0.67,
+            "gain": 1
+        },
+        {
+            "bypass": false,
+            "feedback": 0.25,
+            "noteDivision": "off",
+            "dlyTime": 0.06,
+            "stereoSpread": 0,
+            "name": "TapeDelayLite",
+            "wetLvl": 0.5,
+            "wowLevel": 0.5,
+            "type": "delay",
+            "bypassType": "Pre",
+            "tapTimeBPM": 999.999939
+        },
+        {
+            "bypass": false,
+            "tone": 0.5,
+            "level": 0.4006,
+            "name": "SmallRoom",
+            "decay": 0.5,
+            "dwell": 0.5,
+            "diffuse": 0.5,
+            "type": "reverb",
+            "bypassType": "Pre"
+        }
+    ]
+}
