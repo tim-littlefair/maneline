@@ -237,10 +237,11 @@ build_pyvenv_for_moonshine_wrangler() {
   # packages.
   python3.14 -m venv python.venv
   PYTHON_VENV=$sdk_absdir/python.venv
-  $PYTHON_VENV/bin/pip install flake8 pycodestyle pytest requests sphinx
-  # Experimental script ble-python-scripts/mmp_helper.py.disabled requires a BLE python library
-  # called bleak
-  $PYTHON_VENV/bin/pip install bleak
+  $PYTHON_VENV/bin/pip install flake8 pycodestyle pytest requests sphinx 
+  # Experimental scripts in the directory ble-python-scripts require
+  # a BLE python library called bleak on macOS, and a DBUS library called 
+  # dbus_fast on Linux.
+  $PYTHON_VENV/bin/pip install bleak dbus_fast
 }
 
 ## Latest versions of the key packages
@@ -257,7 +258,7 @@ osname=$(uname -s)
 if [ "$osname" = "Linux" ]
 then
   #TODO: avoid sudo here 
-  sudo apt install lib32z1-dev libreadline-dev libssl-dev autoconf libtool libdbus-1-3 libdbus-1-dev libudev-dev libical-dev python3-docutils
+  sudo apt install lib32z1-dev libreadline-dev libssl-dev autoconf libtool libdbus-1-3 libdbus-1-dev libudev-dev libical-dev python3-docutils zint
   bluez_url=https://github.com/bluez/bluez/archive/refs/tags/5.88.zip
   jdk25_url=https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz
   balena_cli_url=https://github.com/balena-io/balena-cli/releases/download/${balena_version}/balena-cli-${balena_version}-linux-x64-standalone.tar.gz
@@ -348,14 +349,14 @@ cat > $start_dir/local.properties <<+
 sdk.dir=$sdk_absdir/Android
 +
 
-sdkmanager=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+android_sdk_installer="$ANDROID_HOME/cmdline-tools/latest/bin/android sdk"
 
 # I haven't yet found a way of caching the Android SDK download packages
 
 # Note that build-tools;35.0.0 and build_tools;36.0.0 are both still
 # required, despite later versions of both being available.
 # If either is missing the initial project build with gradle fails.
-yes | $sdkmanager --install \
+yes | $android_sdk_installer install --no-metrics \
   "build-tools;36.0.0" \
   "build-tools;35.0.0" \
   "platform-tools" \
@@ -364,9 +365,9 @@ yes | $sdkmanager --install \
   "platforms;android-36" \
   "system-images;android-35;aosp_atd;x86_64"
 
-yes | $sdkmanager --update
-yes | $sdkmanager --licenses > licenses.txt
-$sdkmanager --list_installed
+yes | $android_sdk_installer update
+#yes | $android_sdk_installer licenses > licenses.txt
+$android_sdk_installer list
 
 cd $start_dir
 if [ -x ./gradlew ]
@@ -378,7 +379,8 @@ which java
 which balena
 which lua
 which luarocks
-which sdkmanager
+which android_sdk_installer
+which python
 
 exit 0
 
