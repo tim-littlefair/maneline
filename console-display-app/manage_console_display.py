@@ -42,7 +42,7 @@ if __name__ == "__main__":
                     display_method="--fb0"
                 else:
                     pass
-            sys.argv.pop(1)
+            sys.argv.pop(2)
         except IndexError:
             # It's OK not to have a display_method
             assert display_method is None
@@ -50,19 +50,39 @@ if __name__ == "__main__":
                 # defaults to current directory
                 run_dir="."
 
+        msw = SessionWatcher(run_dir)
+
+        # We can't initialize the package which updates
+        # the SVG until we have a session directory
+        observer1 = Observer()
+        observer1.schedule(msw,run_dir,recursive=True)
+        with observer1:
+            while msw.session_dir is None:
+                # Can't log until session directory is up
+                print("Waiting for session directory")
+                time.sleep(3)
+
         # The console image contains text and a barcode
         # for the URL of the app, so it needs to know the 
         # IP address of the default interface
-        update_console_image.set_url_components(getNetworkIp())
-        
+        logger.info("Initializing update_console_image package")
+        update_console_image.initialize(
+            session_dir = msw.session_dir, 
+            ipaddr = getNetworkIp(),
+            port=8080, 
+            scheme="http",
+            console_display_method=display_method, 
+        )
 
-        msw = SessionWatcher(run_dir)
-        observer = Observer()
-        observer.schedule(msw,run_dir,recursive=True)
-
-        with observer:
+        msw.debouncer.start()
+        observer2 = Observer()
+        observer2.schedule(msw,run_dir,recursive=True)
+        with observer2:
             while True:
-                time.sleep(2.0)
+                time.sleep(1)
+        msw.debouncer.stop()
+        msw.debouncher.join()
+
 
     except Exception:
         traceback.print_exc()

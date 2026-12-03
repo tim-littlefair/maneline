@@ -14,7 +14,9 @@ import os
 from watchdog.events import PatternMatchingEventHandler, DirCreatedEvent, FileClosedEvent
 from watchdog.utils.event_debouncer import EventDebouncer
 
-logger = logging.getLogger("session_watcher")
+import update_console_image
+
+logger = logging.getLogger("manage_console_display")
 logging.basicConfig(level=logging.INFO)
 
 class SessionWatcher(PatternMatchingEventHandler):
@@ -31,15 +33,14 @@ class SessionWatcher(PatternMatchingEventHandler):
             ignore_directories=False,
         )
         self.run_dir = run_dir
-        self.session_startup_time = session_startup_time
-        self.console_image_generator = console_image_generator
         self.session_dir = None
         self.amp_details_mtime = None
         self.amp_details_json = None
         self.preset_details_mtime = None
         self.preset_details_json = None
         self.debouncer = EventDebouncer(
-            debounce_interval=2.0, events_callback = ConsoleImageGenerator.generate_console_image
+            debounce_interval=2.0, 
+            events_callback = update_console_image.update_console_image
         )
         self.logging_file_handler = None
 

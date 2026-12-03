@@ -30,7 +30,7 @@ then
     # resources are all copied from /home/maneline
     # into the run directory /var/run/maneline.
     cd /var/run/maneline
-    for d in lua web_ui lcd_ui jar run.sh
+    for d in lua web_ui console_display-app jar run.sh
     do
         rm -rf ./$d
         cp -R /home/maneline/$d .
@@ -49,17 +49,19 @@ echo Starting Pegasus and maneline CLI in directory $start_dir
 export cli_jar=$(ls -1 jar/*.jar | sort -r | head -1)
 echo cli jar path=$(pwd)/$cli_jar
 
-# On RPi only, start a background process to watch for
-# updates to the file preset-details.json and refresh
-# the GPIO-attached LCD if there is one
+sleep 2
 if [ "$(whoami)" = "root" ]
 then
-  rm amp-details.json
-  rm preset-details.json
-  python3 lcd_ui/manage_lcd_ui.py . --fb-both &
-  lcd_ui_manager_pid=$!
-  echo LCD being managed by process $lcd_ui_manager_pid
+  # Using root credentials as an indicator that we are on RPi
+  # TODO: something more intentional  
+  python console-display-app/manage_console_display.py . --fb-both &
+  cda_pid=$!
+else
+  python console-display-app/manage_console_display.py . --web &
+  cda_pid=$!
 fi
+echo Console display being managed by process $cda_pid
+sleep 10
 
 cd ./lua
 
@@ -99,9 +101,9 @@ done
 
 sync ; sync
 
-if [ ! -z $lcd_ui_manager_pid ]
+if [ ! -z $cda_pid ]
 then
-  kill $lcd_ui_manager_pid
+  kill $cda_pid
 fi
 
 # Allow the background sleep/curl subprocess to return its status

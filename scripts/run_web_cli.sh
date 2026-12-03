@@ -48,9 +48,9 @@ check_webhome() {
         ln -s ../../web-app/web_ui $rundir
     fi
 
-    if [ ! -L $rundir/lcd_ui ]
+    if [ ! -L $rundir/console-display-app ]
     then
-        ln -s ../../web-app/lcd_ui $rundir
+        ln -s ../../console-display-app $rundir
     fi
 
     if [ ! -L $rundir/lua ]

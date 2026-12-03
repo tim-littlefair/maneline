@@ -1,15 +1,17 @@
 #! python3
 # update_console_image.py
 
-import binascii
+import json
+import logging
 import os
 import shutil
 import subprocess
 import sys
 import time
+import webbrowser 
 
-import zint
-
+logger = logging.getLogger("manage_console_display")
+logging.basicConfig(level=logging.INFO)
 
 _run_dir = None
 _session_dir = None
@@ -18,6 +20,7 @@ _webui_url = None
 _icon_data_uri = None
 _qrcode_data_uri = None
 _svg_template = None
+_console_display_callback = None
 
 def generate_icon_data_uri(run_dir):
     global _run_dir, _icon_data_uri
@@ -41,8 +44,9 @@ def generate_qrcode_data_uri():
     _qrcode_data_uri = f"data:image/png;base64,{qrcode_data_base64}"
 
 
-def initialize(session_dir, ipaddr, port=8080, scheme="http"):
-    global _run_dir, _session_dir, _ipaddr, _webui_url, _svg_template
+def initialize(session_dir, ipaddr, console_display_method=None, port=8080, scheme="http"):
+    global _run_dir, _session_dir, _ipaddr, _webui_url, _svg_template, _console_display_callback
+    logger.info(">update_console_image.initialize")
     if session_dir.endswith("test") is False:
         _run_dir = os.path.join(session_dir,"..")
         generate_icon_data_uri(_run_dir)
@@ -57,21 +61,44 @@ def initialize(session_dir, ipaddr, port=8080, scheme="http"):
             assert os.path.isdir(session_dir)
         else:
             shutil.copytree(test_src_dir, session_dir)
-    _session_dir = session_dir
+    _session_dir = os.path.realpath(session_dir)
     _ipaddr = ipaddr
     _webui_url = "{scheme}://{ipaddr}:{port}"
     generate_qrcode_data_uri()
     _svg_template = open(os.path.join(
         _run_dir, "console-display-app", "lcd-480x320-template.svg")
     ).read()
+    if console_display_method == "--web":
+        logger.info(f"web display invoked")
+        _console_display_callback = display_method_web
+    else:
+        logger.info(f"no display invoked")
+    logger.info("<update_console_image.initialize")
+
 
 def update_console_image(event_list):
+    logger.info(">update_console_image.update_console_image")
     print("GPI")
-    pass
+    amp_details = None
+    preset_details = None
+    try:
+        amp_details = json.load(open(os.path.join(_session_dir,"amp-details.json")))
+        preset_details  = json.load(open(os.path.join(_session_dir,"preset-details.json")))
+    except FileNotFoundError:
+        pass
+    svg_fn = generate_svg(amp_details, preset_details)
+    if _console_display_callback is not None:
+        _console_display_callback(svg_fn)
+    logger.info("<update_console_image.update_console_image")
 
 def generate_svg(
         amp_details, preset_details,
 ):
+    logger.info(">update_console_image.generate_svg")
+    if amp_details is None:
+        amp_details = {}
+    if preset_details is None:
+        preset_details = {}
     svg_text = _svg_template
     svg_text = svg_text.replace("@ipaddress",_ipaddr)
     for key in amp_details.keys():
@@ -89,11 +116,15 @@ def generate_svg(
         svg_text = svg_text.replace(f"@{key}",preset_details.get(key,""))
     svg_fn = f"{_session_dir}/maneline_lcd-{time.time():.3f}.svg"
     open(svg_fn,"w").write(svg_text)
+    logger.info("<update_console_image.generate_svg")
     return svg_fn
 
+def display_method_web(svg_fn):
+    logger.info(">update_console_image.display_method_web")
+    webbrowser.get("firefox").open_new_tab("file://" + os.path.join(_session_dir,svg_fn))
+    logger.info("<update_console_image.display_method_web")
 
 if __name__ == "__main__":
-    import webbrowser
     test_session_dir = os.path.realpath(sys.argv[1])
     initialize(test_session_dir,"127.0.0.1")
 
