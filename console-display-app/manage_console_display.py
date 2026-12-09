@@ -12,11 +12,13 @@ import traceback
 
 from watchdog.observers import Observer
 
-from session_watcher import SessionWatcher
+# Initialize the logger before importing other packages which log
+logger = logging.getLogger("console-display-app")
+logging.basicConfig(level=logging.INFO)
+
+import session_watcher
 import update_console_image
 
-logger = logging.getLogger("manage_console_display")
-logging.basicConfig(level=logging.INFO)
 
 # Get local ip address
 # ref: https://stackoverflow.com/a/23822431
@@ -50,7 +52,7 @@ if __name__ == "__main__":
                 # defaults to current directory
                 run_dir="."
 
-        msw = SessionWatcher(run_dir)
+        msw = session_watcher.SessionWatcher(run_dir)
 
         # We can't initialize the package which updates
         # the SVG until we have a session directory
@@ -76,7 +78,8 @@ if __name__ == "__main__":
             console_display_method=display_method, 
         )
 
-        msw2 = SessionWatcher(run_dir)
+        # msw2 = session_watcher.SessionWatcher(run_dir)
+        msw2 = msw
         msw2.debouncer.start()
         observer2 = Observer()
         observer2.schedule(msw2,run_dir,recursive=True)

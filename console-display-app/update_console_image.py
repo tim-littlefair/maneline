@@ -10,8 +10,8 @@ import sys
 import time
 import webbrowser 
 
-logger = logging.getLogger("manage_console_display")
-logging.basicConfig(level=logging.INFO)
+# The logger is initialized in manage_console_display.py before this is imported
+logger = logging.getLogger("console-display-app")
 
 import split_preset_name
 import summarize_signal_chain
@@ -24,6 +24,8 @@ _icon_data_uri = None
 _qrcode_data_uri = None
 _svg_template = None
 _console_display_callback = None
+_amp_details_json_text = None
+_preset_details_json_text = None
 
 def generate_icon_data_uri(run_dir):
     global _run_dir, _icon_data_uri
@@ -80,23 +82,35 @@ def initialize(session_dir, ipaddr, console_display_method=None, port=8080, sche
 
 
 def update_console_image(event_list):
-    global _run_dir, _session_dir, _ipaddr, _webui_url, _svg_template, _console_display_callback    
+    global _run_dir, _session_dir, _ipaddr, _webui_url, _svg_template, _console_display_callback 
+    global _amp_details_json_text, _preset_details_json_text   
     logger.info(">update_console_image.update_console_image")
     print("GPI")
     amp_details = None
     preset_details = None
     svg_fn = None
     try:
-        amp_details = json.load(open(os.path.join(_session_dir,"amp-details.json")))
-        preset_details  = json.load(open(os.path.join(_session_dir,"preset-details.json")))
-        split_preset_name.split_preset_name(amp_details,preset_details)
-        sigchain_lines = summarize_signal_chain.summarize_signal_chain(preset_details)
-        for i in range(0,7):
-            if i < len(sigchain_lines):
-                preset_details[f"psline{i+1}"] = sigchain_lines[i]
-        svg_fn = generate_svg(amp_details, preset_details)
-        if _console_display_callback is not None:
-            _console_display_callback(svg_fn)
+        new_amp_details_json_text = open(os.path.join(_session_dir,"amp-details.json")).read()
+        new_preset_details_json_text = open(os.path.join(_session_dir,"preset-details.json")).read()
+        if (
+            (new_amp_details_json_text == _amp_details_json_text) and
+            (new_preset_details_json_text == _preset_details_json_text)
+        ):
+            # Nothing has changed => no need to update screen
+            pass
+        else:
+            _amp_details_json_text = new_amp_details_json_text
+            _preset_details_json_text = new_preset_details_json_text
+            amp_details = json.loads(_amp_details_json_text)
+            preset_details  = json.loads(_preset_details_json_text)
+            split_preset_name.split_preset_name(amp_details,preset_details)
+            sigchain_lines = summarize_signal_chain.summarize_signal_chain(preset_details)
+            for i in range(0,7):
+                if i < len(sigchain_lines):
+                    preset_details[f"psline{i+1}"] = sigchain_lines[i]
+            svg_fn = generate_svg(amp_details, preset_details)
+            if _console_display_callback is not None:
+                _console_display_callback(svg_fn)
     except FileNotFoundError:
         logger.info(f"session_dir: {_session_dir}")
         logger.info(f"amp: {amp_details}")

@@ -16,8 +16,8 @@ from watchdog.utils.event_debouncer import EventDebouncer
 
 import update_console_image
 
-logger = logging.getLogger("manage_console_display")
-logging.basicConfig(level=logging.INFO)
+# The logger is initialized in manage_console_display.py before this is imported
+logger = logging.getLogger("console-display-app")
 
 class SessionWatcher(PatternMatchingEventHandler):
 
@@ -39,7 +39,7 @@ class SessionWatcher(PatternMatchingEventHandler):
         self.preset_details_mtime = None
         self.preset_details_json = None
         self.debouncer = EventDebouncer(
-            debounce_interval=2.0, 
+            debounce_interval=0.2, 
             events_callback = update_console_image.update_console_image
         )
         self.logging_file_handler = None
@@ -52,7 +52,7 @@ class SessionWatcher(PatternMatchingEventHandler):
                 self.logging_file_handler.close()
             self.session_dir = event.src_path
             self.logging_file_handler = logging.FileHandler(os.path.join(
-                self.session_dir, "manage_console_display.log"
+                self.session_dir, "console-display-app.log"
             ))
             logger.addHandler(self.logging_file_handler)
             logging.info(f"New session directory created at {event.src_path}")
