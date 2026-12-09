@@ -90,7 +90,10 @@ def update_console_image(event_list):
         amp_details = json.load(open(os.path.join(_session_dir,"amp-details.json")))
         preset_details  = json.load(open(os.path.join(_session_dir,"preset-details.json")))
         split_preset_name.split_preset_name(amp_details,preset_details)
-        summarize_signal_chain.summarize_signal_chain(preset_details)
+        sigchain_lines = summarize_signal_chain.summarize_signal_chain(preset_details)
+        for i in range(0,7):
+            if i < len(sigchain_lines):
+                preset_details[f"psline{i+1}"] = sigchain_lines[i]
         svg_fn = generate_svg(amp_details, preset_details)
         if _console_display_callback is not None:
             _console_display_callback(svg_fn)
