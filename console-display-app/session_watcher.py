@@ -26,9 +26,9 @@ class SessionWatcher(PatternMatchingEventHandler):
             self,
             patterns=[ 
                 ".",
-                "./session_*", 
-                "./**/amp-details.json",
-                "./**/preset-details.json",
+                "session_*", 
+                "amp-details.json",
+                "preset-details.json",
             ],
             ignore_directories=False,
         )
@@ -45,8 +45,8 @@ class SessionWatcher(PatternMatchingEventHandler):
         self.logging_file_handler = None
 
     def on_any_event(self, event):
+        print(f"SW.oae({event})")
         if isinstance(event,DirCreatedEvent):
-            logging.info(f"New session directory created at {event.src_path}")
             if self.logging_file_handler is not None:
                 logger.removeHandler(self.logging_file_handler)
                 self.logging_file_handler.close()
@@ -55,6 +55,7 @@ class SessionWatcher(PatternMatchingEventHandler):
                 self.session_dir, "manage_console_display.log"
             ))
             logger.addHandler(self.logging_file_handler)
+            logging.info(f"New session directory created at {event.src_path}")
         elif event.src_path.endswith(".json") is False:
             pass
         elif event.event_type in ( "opened", "modified", "closed_no_write"):
@@ -64,3 +65,4 @@ class SessionWatcher(PatternMatchingEventHandler):
             self.debouncer.handle_event(event)
         else:
             logger.info(event)
+        self.debouncer.handle_event(event)

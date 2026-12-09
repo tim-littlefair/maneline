@@ -49,7 +49,6 @@ echo Starting Pegasus and maneline CLI in directory $start_dir
 export cli_jar=$(ls -1 jar/*.jar | sort -r | head -1)
 echo cli jar path=$(pwd)/$cli_jar
 
-sleep 2
 if [ "$(whoami)" = "root" ]
 then
   # Using root credentials as an indicator that we are on RPi
@@ -61,7 +60,7 @@ else
   cda_pid=$!
 fi
 echo Console display being managed by process $cda_pid
-sleep 10
+sleep 5
 
 cd ./lua
 

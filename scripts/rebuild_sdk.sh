@@ -230,18 +230,15 @@ build_luarocks () {
 }
 
 build_pyvenv_for_moonshine_wrangler() {
-  # maneline does not presently use Python directly but sister project
-  # moonshine-wrangler (reverse engineering, documentation and code
-  # generation, including generating source files for maneline) does
-  # => create a virtual environment pre-populated with the required
+  # create a Python virtual environment pre-populated with the required
   # packages.
   python3.14 -m venv python.venv
   PYTHON_VENV=$sdk_absdir/python.venv
-  $PYTHON_VENV/bin/pip install flake8 pycodestyle pytest requests sphinx 
+  $PYTHON_VENV/bin/pip install flake8 pycodestyle pytest requests sphinx
   # Experimental scripts in the directory ble-python-scripts require
   # a BLE python library called bleak on macOS, and a DBUS library called 
   # dbus_fast on Linux.
-  $PYTHON_VENV/bin/pip install bleak dbus_fast
+  $PYTHON_VENV/bin/pip install  watchdog dbus_fast bleak 
 }
 
 ## Latest versions of the key packages

@@ -188,9 +188,6 @@ public abstract class AbstractMessageProtocolBase {
         }
         return name;
     }
-
-
-
     void appendToLog(String message, Map<String,String> extraAttributes) {
         if(s_loggingAgent!=null) {
             s_loggingAgent.appendToLog(message,extraAttributes);
@@ -201,23 +198,31 @@ public abstract class AbstractMessageProtocolBase {
         s_loggingAgent.setTransactionName(transactionName);
     }
 
+    public void logAmpDetails(JSONObject ampDetails) {
+        assert AbstractMessageProtocolBase.s_outputPath != null;
+        try {
+            FileOutputStream ampDetailsStream = new FileOutputStream(s_outputPath + "/amp-details.json");
+            ampDetailsStream.write(ampDetails.toString().getBytes());
+            ampDetailsStream.close();        
+        }
+        catch(IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     protected void logCurrentPresetDetails() {
-        s_loggingAgent.appendToLog("LCPD1");
         assert AbstractMessageProtocolBase.s_outputPath != null;
         PresetRecord currentPresetRecord = PresetRegistry.getPresetRecord(m_currentPresetIndex);
         if(currentPresetRecord!=null) {
-            s_loggingAgent.appendToLog("LCPD2");
             JSONObject presetDetails = new JSONObject();
             presetDetails.put(
                 "psslot",
                 String.format("%02d",m_currentPresetIndex)
             );
-            s_loggingAgent.appendToLog("LCPD3");
             presetDetails.put(
                 "psname_full",
                 currentPresetRecord.displayName()
             );
-            s_loggingAgent.appendToLog("LCPD4");
             JSONArray dspUnitArray = new JSONArray();
             for(int i=0; i<currentPresetRecord.m_preset.signalChain().size(); ++i) {
                 DspModule m = currentPresetRecord.m_preset.signalChain().get(i);
@@ -235,27 +240,21 @@ public abstract class AbstractMessageProtocolBase {
                     dspUnitArray.put(dspUnitDetails);
                 }
             }
-            s_loggingAgent.appendToLog("LCPD5");
             presetDetails.put("dspUnits",dspUnitArray);
-            s_loggingAgent.appendToLog("LCPD6");
 
             try {
-                s_loggingAgent.appendToLog("LCPD7");
                 FileOutputStream presetDetailsStream = new FileOutputStream(
                     AbstractMessageProtocolBase.s_outputPath + "/preset-details.json"
                 );
                 log(presetDetails.toString(4));
                 presetDetailsStream.write(presetDetails.toString(4).getBytes(Charset.defaultCharset()));
-                presetDetailsStream.flush();
-                presetDetailsStream.getFD().sync();
                 presetDetailsStream.close();
-                s_loggingAgent.appendToLog("LCPD8");
+                s_loggingAgent.appendToLog("LCPD8 " + presetDetails.get("psname_full"));
             } catch (FileNotFoundException e) {
                 throw new RuntimeException(e);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-            s_loggingAgent.appendToLog("LCPD9");
 
             String displayName = currentPresetRecord.displayName().strip().replaceAll("\\s+"," ");
             String effectDetails = currentPresetRecord.effects(

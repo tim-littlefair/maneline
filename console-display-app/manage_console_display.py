@@ -56,11 +56,13 @@ if __name__ == "__main__":
         # the SVG until we have a session directory
         observer1 = Observer()
         observer1.schedule(msw,run_dir,recursive=True)
-        with observer1:
-            while msw.session_dir is None:
-                # Can't log until session directory is up
-                print("Waiting for session directory")
-                time.sleep(3)
+        observer1.start()
+        while msw.session_dir is None:
+            # Can't log until session directory is up
+            print("Waiting for session directory")
+            time.sleep(3)
+        observer1.stop()
+        observer1.join()
 
         # The console image contains text and a barcode
         # for the URL of the app, so it needs to know the 
@@ -74,16 +76,23 @@ if __name__ == "__main__":
             console_display_method=display_method, 
         )
 
-        msw.debouncer.start()
+        msw2 = SessionWatcher(run_dir)
+        msw2.debouncer.start()
         observer2 = Observer()
-        observer2.schedule(msw,run_dir,recursive=True)
-        with observer2:
-            while True:
+        observer2.schedule(msw2,run_dir,recursive=True)
+        observer2.start()
+        while True:
+            try:
                 time.sleep(1)
-        msw.debouncer.stop()
-        msw.debouncher.join()
-
+            except Exception:
+                traceback.print_exc()
+                break         
+        msw2.debouncer.stop()
+        msw2.debouncer.join()
+        observer2.stop()
+        observer2.join()
 
     except Exception:
         traceback.print_exc()
+
 

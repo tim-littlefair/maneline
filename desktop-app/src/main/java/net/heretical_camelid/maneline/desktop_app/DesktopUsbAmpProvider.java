@@ -396,33 +396,25 @@ public class DesktopUsbAmpProvider implements IAmpProvider, HidServicesListener
     }
 
     private void saveAmpDetailsJson(HidDevice fmicDevice) {
-        // If we get to this point dump a JSON file in the run directory
+        assert m_protocol!=null;
+        // If we get to this point dump a JSON file in the session directory
         // which the LCD UI can consume to display the maneline software
         // version and details of maneline the connected amp
-        try {
-            JSONObject ampDetails = new JSONObject();
-            String manelineAppVersion = getClass().getPackage().getImplementationVersion();
-            if(manelineAppVersion==null) {
-                manelineAppVersion="unknown";
-            }
-            ampDetails.put("swversion", manelineAppVersion);
-            ampDetails.put("ampname", s_productName);
-            if(!m_firmwareVersion.isEmpty()) {
-                ampDetails.put(
-                    "fwversion", "firmware " + m_firmwareVersion
-                );
-            } else {
-                ampDetails.put("fwversion", "");
-            }
-            FileOutputStream ampDetailsStream = null;
-            ampDetailsStream = new FileOutputStream("./amp-details.json");
-            ampDetailsStream.write(ampDetails.toString().getBytes());
-            ampDetailsStream.close();
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        JSONObject ampDetails = new JSONObject();
+        String manelineAppVersion = getClass().getPackage().getImplementationVersion();
+        if(manelineAppVersion==null) {
+            manelineAppVersion="unknown";
         }
+        ampDetails.put("swversion", manelineAppVersion);
+        ampDetails.put("ampname", s_productName);
+        if(!m_firmwareVersion.isEmpty()) {
+            ampDetails.put(
+                "fwversion", "firmware " + m_firmwareVersion
+            );
+        } else {
+            ampDetails.put("fwversion", "");
+        }
+        m_protocol.logAmpDetails(ampDetails);
     }
 
     public void stopProvider() {

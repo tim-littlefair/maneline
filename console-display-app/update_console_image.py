@@ -77,18 +77,23 @@ def initialize(session_dir, ipaddr, console_display_method=None, port=8080, sche
 
 
 def update_console_image(event_list):
+    global _run_dir, _session_dir, _ipaddr, _webui_url, _svg_template, _console_display_callback    
     logger.info(">update_console_image.update_console_image")
     print("GPI")
     amp_details = None
     preset_details = None
+    svg_fn = None
     try:
         amp_details = json.load(open(os.path.join(_session_dir,"amp-details.json")))
         preset_details  = json.load(open(os.path.join(_session_dir,"preset-details.json")))
+        svg_fn = generate_svg(amp_details, preset_details)
+        if _console_display_callback is not None:
+            _console_display_callback(svg_fn)
     except FileNotFoundError:
-        pass
-    svg_fn = generate_svg(amp_details, preset_details)
-    if _console_display_callback is not None:
-        _console_display_callback(svg_fn)
+        logger.info(f"session_dir: {_session_dir}")
+        logger.info(f"amp: {amp_details}")
+        logger.info(f"preset: {preset_details}")
+        logger.info(f"svg_fn: {svg_fn}")
     logger.info("<update_console_image.update_console_image")
 
 def generate_svg(
