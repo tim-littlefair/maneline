@@ -11,7 +11,8 @@
 import logging
 import os
 
-from watchdog.events import PatternMatchingEventHandler, DirCreatedEvent, FileClosedEvent
+from watchdog.events import PatternMatchingEventHandler
+from watchdog.events import DirCreatedEvent, DirAttribEvent, FileModifiedEvent, FileClosedEvent
 from watchdog.utils.event_debouncer import EventDebouncer
 
 import update_console_image
@@ -44,8 +45,7 @@ class SessionWatcher(PatternMatchingEventHandler):
         )
         self.logging_file_handler = None
 
-    def on_any_event(self, event):
-        print(f"SW.oae({event})")
+    def on_created(self, event):
         if isinstance(event,DirCreatedEvent):
             if self.logging_file_handler is not None:
                 logger.removeHandler(self.logging_file_handler)
@@ -56,13 +56,17 @@ class SessionWatcher(PatternMatchingEventHandler):
             ))
             logger.addHandler(self.logging_file_handler)
             logging.info(f"New session directory created at {event.src_path}")
-        elif event.src_path.endswith(".json") is False:
-            pass
-        elif event.event_type in ( "opened", "modified", "closed_no_write"):
-            pass
-        elif isinstance(event,FileClosedEvent):
-            logger.info(event)
+
+    def on_any_event(self, event):
+        if (
+            (event.src_path.endswith(".json")) and 
+            isinstance(event,(FileClosedEvent,FileModifiedEvent))
+        ):
+            logger.info(f"JSON file modified or closed: {event}")
             self.debouncer.handle_event(event)
+        elif isinstance(event, DirCreatedEvent):
+            self.on_created(event)         
+        elif isinstance(event, DirAttribEvent):
+            return         
         else:
-            logger.info(event)
-        self.debouncer.handle_event(event)
+            logger.info(f"Something else: {event}")

@@ -78,11 +78,9 @@ if __name__ == "__main__":
             console_display_method=display_method, 
         )
 
-        # msw2 = session_watcher.SessionWatcher(run_dir)
-        msw2 = msw
-        msw2.debouncer.start()
+        msw.debouncer.start()
         observer2 = Observer()
-        observer2.schedule(msw2,run_dir,recursive=True)
+        observer2.schedule(msw,msw.session_dir,recursive=False)
         observer2.start()
         while True:
             try:
@@ -90,8 +88,8 @@ if __name__ == "__main__":
             except Exception:
                 traceback.print_exc()
                 break         
-        msw2.debouncer.stop()
-        msw2.debouncer.join()
+        msw.debouncer.stop()
+        msw.debouncer.join()
         observer2.stop()
         observer2.join()
 
