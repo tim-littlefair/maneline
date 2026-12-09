@@ -13,6 +13,9 @@ import webbrowser
 logger = logging.getLogger("manage_console_display")
 logging.basicConfig(level=logging.INFO)
 
+import split_preset_name
+import summarize_signal_chain
+
 _run_dir = None
 _session_dir = None
 _ipaddr = None
@@ -86,6 +89,8 @@ def update_console_image(event_list):
     try:
         amp_details = json.load(open(os.path.join(_session_dir,"amp-details.json")))
         preset_details  = json.load(open(os.path.join(_session_dir,"preset-details.json")))
+        split_preset_name.split_preset_name(amp_details,preset_details)
+        summarize_signal_chain.summarize_signal_chain(preset_details)
         svg_fn = generate_svg(amp_details, preset_details)
         if _console_display_callback is not None:
             _console_display_callback(svg_fn)

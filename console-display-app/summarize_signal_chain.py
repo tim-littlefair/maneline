@@ -50,7 +50,9 @@ def _filter_least_useful_lines(pslines, max_lines):
             other_continuation_lines += [line]
     while len(pslines)>max_lines:
         if len(other_continuation_lines)>0:
-            removable_line=other_continuation_lines.pop()
+            removable_line=len(other_continuation_lines)-1
+            print(removable_line, pslines)
+            del other_continuation_lines[removable_line]
             pslines.remove(pslines[removable_line])
             for i in range(0,len(amp_continuation_lines)):
                 if amp_continuation_lines[i]>removable_line:
@@ -59,7 +61,7 @@ def _filter_least_useful_lines(pslines, max_lines):
             removable_line=amp_continuation_lines.pop()
             pslines.remove(pslines[removable_line])
 
-def summarize_signal_chain(preset_details, max_lines=5, max_line_length=85):
+def summarize_signal_chain(preset_details, max_lines=7, max_line_length=85):
     retval = []
     for du in preset_details["dspUnits"]:
         unit_description_sio = StringIO()
@@ -74,7 +76,8 @@ def summarize_signal_chain(preset_details, max_lines=5, max_line_length=85):
             # but should clearly have equal prominence to 'treble' and 'bass')
             for param_name in ( "gain", "volume", "treble", "middle", "bass" ):
                 unit_description_sio.write(_render_param(du, param_name))
-                del du[param_name]
+                if param_name in du:
+                    del du[param_name]
             retval += [ unit_description_sio.getvalue() ]
             # Create a second line for the amp for additional params
             unit_description_sio = StringIO()
