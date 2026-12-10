@@ -7,15 +7,41 @@
 
 import sys
 import json
-import os
-import signal
-import subprocess
-import time
-import traceback
-import webbrowser
+import logging
 import math
 import sys
 from io import StringIO
+
+logger = logging.getLogger("console-display-app")
+
+def _dump_line_removal_reason(line_being_removed, reason, lines_after):
+    logger.debug("Removing line: " + line_being_removed)
+    logger.debug("Because: " + reason)
+    logger.debug("Lines after:\n" + "\n".join(lines_after))
+
+def _render_value(name, value):
+    if False:
+        # placeholder for special handling
+        return value
+    elif isinstance(value,float):
+        # The majority of float parameters in 
+        # the JSON format used by the LT/mobile
+        # companion apps are in the range 0.0 
+        # to 1.0 but the UXs of both the 
+        # companion apps and the displays on the
+        # amps themselves render them as a knob 
+        # position in the range 1.0 to 10.0.  
+        # The float value range is divided into 
+        # 91 segments, of which the 89 non-end 
+        # segments each map to 1/90th of the 
+        # knob position range, and the two end
+        # segments each map to 1/180th of the
+        # knob position range.
+        half_segment_index = int(math.floor((value*180.0)))
+        kpvalue = 1.0 + (0.1 * math.floor((half_segment_index+1)/2.0))
+        return f"{kpvalue:0.1f}"
+    else:
+        return value
 
 def _render_param(param_details, param_name):
     if (
@@ -26,7 +52,7 @@ def _render_param(param_details, param_name):
     ):
         return ""
     else:
-        param_value = param_details[param_name]
+        param_value = _render_value(param_name, param_details[param_name])
         if param_value is None:
             return ""
         if param_value == "off":
@@ -41,9 +67,37 @@ def _render_param(param_details, param_name):
         return f" {param_name}={param_value}"
 
 def _filter_least_useful_lines(pslines, max_lines):
-    amp_continuation_lines = []
+    remove_amp_continuation_lines = False
+    while(len(pslines)>max_lines):
+        non_amp_continuation_found = False
+        for line_pos in range(len(pslines)-1, -1, -1):
+            removal_candidate_line_text = pslines[line_pos]
+            if (
+                (remove_amp_continuation_lines is True) and
+                removal_candidate_line_text.startswith("amp: ")
+            ):
+                logger.info(f"Filtering amp continuation line> {removal_candidate_line_text}")
+                pslines.remove(removal_candidate_line_text)
+                break
+            elif ": " in removal_candidate_line_text:
+                logger.info(f"Filtering non-amp continuation line> {removal_candidate_line_text}")
+                pslines.remove(removal_candidate_line_text)
+                non_amp_continuation_found = True
+                break
+        if non_amp_continuation_found:
+            continue
+        elif remove_amp_continuation_lines is False:
+            # no more non-amp continuations - have to 
+            # remove amp continuations
+            remove_amp_continuation_lines = True
+        else:
+            break
+
+
+
+    """    amp_continuation_lines = []
     other_continuation_lines = []
-    for line in range(len(pslines)-1,0,-1):
+    for line in range(0,len(pslines)):
         if "amp: " in pslines[line]:
             amp_continuation_lines += [line]
         elif ": " in pslines[line]:
@@ -51,15 +105,21 @@ def _filter_least_useful_lines(pslines, max_lines):
     while len(pslines)>max_lines:
         if len(other_continuation_lines)>0:
             removable_line=len(other_continuation_lines)-1
-            print(removable_line, pslines)
-            del other_continuation_lines[removable_line]
-            pslines.remove(pslines[removable_line])
+            line_to_be_removed = other_continuation_lines[removable_line]
+            other_continuation_lines = other_continuation_lines[0:-2]
+            pslines.remove(line_to_be_removed)
+            _dump_line_removal_reason(line_to_be_removed, "other continuation", pslines)
             for i in range(0,len(amp_continuation_lines)):
                 if amp_continuation_lines[i]>removable_line:
                     amp_continuation_lines[i]-=1
         elif len(amp_continuation_lines)>0:
-            removable_line=amp_continuation_lines.pop()
-            pslines.remove(pslines[removable_line])
+            removable_line=len(amp_continuation_lines)-1
+            line_to_be_removed = amp_continuation_lines[removable_line]
+            pslines.remove(line_to_be_removed)
+            _dump_line_removal_reason(line_to_be_removed, "amp continuation", pslines)
+        else:
+            break
+    """
 
 def summarize_signal_chain(preset_details, max_lines=7, max_line_length=85):
     retval = []
