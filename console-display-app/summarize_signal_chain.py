@@ -48,25 +48,35 @@ def _render_param(param_details, param_name):
         (param_name not in param_details) or 
         (param_name.startswith("other")) or
         ("#" in param_name) or
-        (param_name in ( "cab"))
+        (param_name in ( 
+            "bypass", "bypassType", "cabsimType", 
+            "gateDetectorPosition", "gatePreset"
+        ))
     ):
         return ""
     else:
         param_value = _render_value(param_name, param_details[param_name])
+        related_param_names = []
         if param_value is None:
             return ""
-        if param_value == "off":
+        elif param_value is False:
             # noiseGate etc: if a feature is turned off other params
             # related to it are not worth showing
-            related_param_names = [ 
+            related_param_names += [ 
                 pn for pn in param_details.keys() 
                 if pn>param_name and pn.startswith(param_name) 
             ]
+        elif param_value == "off":
+            # noiseGate etc: if a feature is turned off other params
+            # related to it are not worth showing
             for rpn in related_param_names:
                 del param_details[rpn]
         return f" {param_name}={param_value}"
 
 def _filter_least_useful_lines(pslines, max_lines):
+    for line in reversed(pslines):
+        if "Passthru" in line:
+            pslines.remove(line)
     remove_amp_continuation_lines = False
     while(len(pslines)>max_lines):
         non_amp_continuation_found = False
@@ -94,38 +104,14 @@ def _filter_least_useful_lines(pslines, max_lines):
             break
 
 
-
-    """    amp_continuation_lines = []
-    other_continuation_lines = []
-    for line in range(0,len(pslines)):
-        if "amp: " in pslines[line]:
-            amp_continuation_lines += [line]
-        elif ": " in pslines[line]:
-            other_continuation_lines += [line]
-    while len(pslines)>max_lines:
-        if len(other_continuation_lines)>0:
-            removable_line=len(other_continuation_lines)-1
-            line_to_be_removed = other_continuation_lines[removable_line]
-            other_continuation_lines = other_continuation_lines[0:-2]
-            pslines.remove(line_to_be_removed)
-            _dump_line_removal_reason(line_to_be_removed, "other continuation", pslines)
-            for i in range(0,len(amp_continuation_lines)):
-                if amp_continuation_lines[i]>removable_line:
-                    amp_continuation_lines[i]-=1
-        elif len(amp_continuation_lines)>0:
-            removable_line=len(amp_continuation_lines)-1
-            line_to_be_removed = amp_continuation_lines[removable_line]
-            pslines.remove(line_to_be_removed)
-            _dump_line_removal_reason(line_to_be_removed, "amp continuation", pslines)
-        else:
-            break
-    """
-
 def summarize_signal_chain(preset_details, max_lines=7, max_line_length=85):
     retval = []
     for du in preset_details["dspUnits"]:
         unit_description_sio = StringIO()
         unit_description_sio.write(f'{du["type"]}:{du["name"]}')
+        # for some DSP unit types, the parameters include "name"
+        # or "type" 
+        # 
         du_type = du["type"]
         du_name = du["name"]
         del du["type"]
@@ -145,7 +131,7 @@ def summarize_signal_chain(preset_details, max_lines=7, max_line_length=85):
         while len(du.keys())>0:
             param_name = sorted(du.keys())[0]
             param_rendered = _render_param(du, param_name)
-            if len(unit_description_sio.getvalue()) + len(param_rendered) > max_line_length:
+            if False and len(unit_description_sio.getvalue()) + len(param_rendered) > max_line_length:
                 retval += [ unit_description_sio.getvalue() ]
                 # Create a second line for the amp for additional params
                 unit_description_sio = StringIO()

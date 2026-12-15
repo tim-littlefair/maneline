@@ -11,12 +11,13 @@
    xmlns:cc="http://creativecommons.org/ns#">
   <defs>
     <style>
-      @import url('https://fonts.googleapis.com/css?family=Josefin+Sans');
       @font-face {
-        font-family: "Josefin+Sans";
+        font-family: "Roboto+Mono";
+        src:
+          url('https://fonts.googleapis.com/css2?family=Roboto+Mono');      
       }
       text, tspan {
-        font-family: "Josefin+Sans", sans-serif;
+        font-family: "Roboto+Mono", sans-serif;
       }
     </style>
   </defs>
