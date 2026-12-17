@@ -23,8 +23,14 @@ def _render_value(name, value):
     if False:
         # placeholder for special handling
         return value
-    elif isinstance(value,float):
-        # The majority of float parameters in 
+    elif name=="volume":
+        return f"{value:0.1f}dB"
+    elif name in ("gain", "ratio"):
+        return f"{value:0.2f}"
+    elif name in ("tapTimeBPM"):
+        return f"{int(value+0.5)}"
+    elif isinstance(value,(int,float)):
+        # The majority of numeric parameters in 
         # the JSON format used by the LT/mobile
         # companion apps are in the range 0.0 
         # to 1.0 but the UXs of both the 
@@ -104,32 +110,35 @@ def _filter_least_useful_lines(pslines, max_lines):
             break
 
 
-def summarize_signal_chain(preset_details, max_lines=7, max_line_length=85):
+def summarize_signal_chain(preset_details, max_lines=7, max_line_length=90):
     retval = []
     for du in preset_details["dspUnits"]:
         unit_description_sio = StringIO()
         unit_description_sio.write(f'{du["du_type"]}:{du["du_name"]}')
         del du["du_type"]
         del du["du_name"]
-        if True or du["du_type"] == "amp":
-            # First spit out the params which map to knobs on top
-            # (NB 'middle' does not have a physical knob on Mustang I/II or LT series
-            # but should clearly have equal prominence to 'treble' and 'bass')
-            for param_name in ( "gain", "volume", "treb", "treble", "mid", "middle", "bass" ):
-                if param_name in du:
-                    unit_description_sio.write(_render_param(du, param_name))
-                    del du[param_name]
+        for param_name in ( "gain", "volume", "treb", "treble", "high", "highmid" "mid", "middle", "low", "lowmid", "bass" ):
+            if param_name in du:
+                unit_description_sio.write(_render_param(du, param_name))
+                del du[param_name]
         while len(du.keys())>0:
             param_name = sorted(du.keys())[0]
             param_rendered = _render_param(du, param_name)
-            if False and len(unit_description_sio.getvalue()) + len(param_rendered) > max_line_length:
-                retval += [ unit_description_sio.getvalue() ]
-                # Create a second line for the amp for additional params
-                unit_description_sio = StringIO()
-                unit_description_sio.write(f'{du_type}:{" "*(len(du_name)-1)}')
             unit_description_sio.write(param_rendered)
             del du[param_name]
         retval += [ unit_description_sio.getvalue() ]
+    # Iterate the lines backwards looking for ones which need to be split:
+    for i in range(len(retval)-1, -1, -1):
+        if len(retval[i])>max_line_length:
+            split_pos = retval[i][0:max_line_length-4].rfind(' ')
+            retval.insert(i+1,"... " + retval[i][split_pos+1:])
+            retval[i] = retval[i][0:split_pos]
+    if False and len(unit_description_sio.getvalue()) + len(param_rendered) > max_line_length:
+        retval += [ unit_description_sio.getvalue() ]
+        # Create a second line for the amp for additional params
+        unit_description_sio = StringIO()
+        unit_description_sio.write(f'{du_type}:{" "*(len(du_name)-1)}')
+
     _filter_least_useful_lines(retval,max_lines)
     return retval
 
