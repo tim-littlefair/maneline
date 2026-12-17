@@ -30,9 +30,9 @@ def _find_good_split(psname):
             return midchar_index
         distance_from_midchar += 1
 
-def split_preset_name(device_details, preset_details):
+def split_preset_name(amp_details, preset_details):
     psname = preset_details["psname_full"]
-    if "LT" in device_details["ampname"]:
+    if "LT" in amp_details["ampname"]:
         # LT presets all have names exactly 16 characters long
         # and both Fender Tone Desktop and the amp itself split
         # this into two lines 8+8
@@ -77,3 +77,6 @@ if __name__ == "__main__":
     print(name_for_amp(dd_classic, "Pigs Can Fly"))
     print(name_for_amp(dd_classic, "What The #^[!"))
     print(name_for_amp(dd_classic, "American90sChorus"))
+
+    print(name_for_amp(dd_classic, "ACOUSTICSIM     "))
+    print(name_for_amp(dd_lt,      "ACOUSTICSIM     "))
