@@ -63,20 +63,25 @@ if __name__ == "__main__":
     # Lazy test - should break this out and use a proper unit test framework
     
     def name_for_amp(amp_details, psname):
-        psdetails = { "psname_full": psname }
-        split_preset_name(amp_details, psdetails)
-        return psdetails
+        return psname
+
+    def do_test(which_amp, psname_full, expected_psname1, expected_psname2):
+        psdetails = { "psname_full": psname_full }
+        split_preset_name(which_amp, psdetails)
+        assert psdetails["psname1"] == expected_psname1, psdetails["psname1"]
+        assert psdetails["psname2"] == expected_psname2, psdetails["psname2"]
+        print(which_amp, psdetails)
 
     dd_classic = { "ampname": "Mustang I/II v2" }
     dd_lt = { "ampname": "Mustang LT40S" }
 
-    print(name_for_amp(dd_classic, "scanning presets"))
-    print(name_for_amp(dd_classic, "Chimey Deluxe"))
-    print(name_for_amp(dd_classic, "ABCDEFGHIJKLMNOPQRST"))
-    print(name_for_amp(dd_classic, "Brutal Metal II"))
-    print(name_for_amp(dd_classic, "Pigs Can Fly"))
-    print(name_for_amp(dd_classic, "What The #^[!"))
-    print(name_for_amp(dd_classic, "American90sChorus"))
+    do_test(dd_classic, "scanning presets", "scanning", "presets")
+    do_test(dd_classic, "Chimey Deluxe", "Chimey", "Deluxe")
+    do_test(dd_classic, "ABCDEFGHIJKLMNOPQRST", "ABCDEFGHIJ", "KLMNOPQRST")
+    do_test(dd_classic, "Brutal Metal II", "Brutal", "Metal II")
+    do_test(dd_classic, "Pigs Can Fly", "Pigs", "Can Fly")
+    do_test(dd_classic, "What The #^[!", "What The", "#^[!")
+    do_test(dd_classic, "American90sChorus", "American90s", "Chorus")
 
-    print(name_for_amp(dd_classic, "ACOUSTICSIM     "))
-    print(name_for_amp(dd_lt,      "ACOUSTICSIM     "))
+    do_test(dd_classic, "ACOUSTICSIM     ", "ACOUST", "ICSIM")
+    do_test(dd_lt,      "ACOUSTICSIM     ", "ACOUSTIC", "SIM")
