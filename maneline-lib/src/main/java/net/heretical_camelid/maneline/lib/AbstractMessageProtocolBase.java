@@ -227,13 +227,9 @@ public abstract class AbstractMessageProtocolBase {
             for(int i=0; i<currentPresetRecord.m_preset.signalChain().size(); ++i) {
                 DspModule m = currentPresetRecord.m_preset.signalChain().get(i);
                 if(m!=null) {
-                    presetDetails.put(
-                        String.format("psline%d",i+1),
-                        m.m_genericName
-                    );
                     JSONObject dspUnitDetails = new JSONObject();
-                    dspUnitDetails.put("type",m.m_nodeId);
-                    dspUnitDetails.put("name", m.m_genericName);
+                    dspUnitDetails.put("du_type",m.m_nodeId);
+                    dspUnitDetails.put("du_name", m.m_genericName);
                     for(String paramKey: m.m_parameters.keySet()) {
                         dspUnitDetails.put(paramKey,m.m_parameters.get(paramKey));
                     }
@@ -249,7 +245,6 @@ public abstract class AbstractMessageProtocolBase {
                 log(presetDetails.toString(4));
                 presetDetailsStream.write(presetDetails.toString(4).getBytes(Charset.defaultCharset()));
                 presetDetailsStream.close();
-                s_loggingAgent.appendToLog("LCPD8 " + presetDetails.get("psname_full"));
             } catch (FileNotFoundException e) {
                 throw new RuntimeException(e);
             } catch (IOException e) {
