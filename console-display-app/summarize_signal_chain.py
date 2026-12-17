@@ -108,26 +108,17 @@ def summarize_signal_chain(preset_details, max_lines=7, max_line_length=85):
     retval = []
     for du in preset_details["dspUnits"]:
         unit_description_sio = StringIO()
-        unit_description_sio.write(f'{du["type"]}:{du["name"]}')
-        # for some DSP unit types, the parameters include "name"
-        # or "type" 
-        # 
-        du_type = du["type"]
-        du_name = du["name"]
-        del du["type"]
-        del du["name"]
-        if du_type == "amp":
+        unit_description_sio.write(f'{du["du_type"]}:{du["du_name"]}')
+        del du["du_type"]
+        del du["du_name"]
+        if True or du["du_type"] == "amp":
             # First spit out the params which map to knobs on top
             # (NB 'middle' does not have a physical knob on Mustang I/II or LT series
             # but should clearly have equal prominence to 'treble' and 'bass')
-            for param_name in ( "gain", "volume", "treble", "middle", "bass" ):
-                unit_description_sio.write(_render_param(du, param_name))
+            for param_name in ( "gain", "volume", "treb", "treble", "mid", "middle", "bass" ):
                 if param_name in du:
+                    unit_description_sio.write(_render_param(du, param_name))
                     del du[param_name]
-            retval += [ unit_description_sio.getvalue() ]
-            # Create a second line for the amp for additional params
-            unit_description_sio = StringIO()
-            unit_description_sio.write(f'{du_type}:{" "*len(du_name)}')
         while len(du.keys())>0:
             param_name = sorted(du.keys())[0]
             param_rendered = _render_param(du, param_name)

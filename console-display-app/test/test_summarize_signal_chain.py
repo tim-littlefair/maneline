@@ -26,47 +26,42 @@ def _load_test_json(filename):
 class SummarizeSignalChainTests(unittest.TestCase):
 
 
-    def test_with_default_details(self):
+    def test_lt40s_fender_clean(self):
         amp_details = _load_test_json("amp-details.json")
-        preset_details = _load_test_json("preset-details.json")
+        preset_details = _load_test_json("preset-details_lt40s_01-fender-clean.json")
         summarized_preset_details = summarize_signal_chain(
             preset_details, 
             # Default parameters:
             # max_lines=7, max_line_length=85
         )
-        print("Summary with default params:")
+        print("\nSummary with default params:")
+        print("\n".join(summarized_preset_details))
+        assert summarized_preset_details[0].startswith("stomp:SimpleCompressor")
+
+    def test_lt40s_solo_midboost(self):
+        amp_details = _load_test_json("amp-details.json")
+        preset_details = _load_test_json("preset-details_lt40s_08-solo-midboost.json")
+        summarized_preset_details = summarize_signal_chain(
+            preset_details, 
+            # Default parameters:
+            # max_lines=7, max_line_length=85
+        )
+        print("\nSummary with default params:")
         print("\n".join(summarized_preset_details))
         assert summarized_preset_details[0].startswith("stomp:FiveBandEq1")
 
+    def test_mIv2_chimey_deluxe(self):
+        amp_details = _load_test_json("amp-details.json")
+        preset_details = _load_test_json("preset-details_mIv2_23-chimey-deluxe.json")
+        summarized_preset_details = summarize_signal_chain(
+            preset_details, 
+            # Default parameters:
+            # max_lines=7, max_line_length=85
+        )
+        print("\nSummary with default params:")
+        print("\n".join(summarized_preset_details))
+        assert summarized_preset_details[0].startswith("stomp:Compressor")
 
-"""
-    def test_start_of_a_captured_preset_reply(self):
-        # The first bytes of the amp's current-preset reply (Driven Deluxe): 21 literals,
-        # then a 5-byte match 20 bytes back, then literals up to the end of the sample.
-        block = bytes.fromhex('f1067b226e6f646554797065223a22707265736574222c1400'
-                              '404964223a')
-        self.assertEqual(decompress(block), b'{"nodeType":"preset","nodeId":')
-
-    def test_round_trip(self):
-        preset = {'nodeType': 'preset', 'info': {'displayName': 'Echo Dome'},
-                  'audioGraph': {'nodes': [{'nodeId': n, 'nodeType': 'dspUnit',
-                                            'dspUnitParameters': {'bypass': False, 'level': 0.5}}
-                                           for n in ('stomp', 'mod', 'amp', 'delay', 'reverb')]}}
-        for data in (b'', b'x', b'abcd' * 3, b'a' * 300, json.dumps(preset).encode(), bytes(range(256)) * 3):
-            block = compress(data)
-            self.assertEqual(decompress(block), data)
-        self.assertLess(len(compress(json.dumps(preset).encode())), len(json.dumps(preset)))
-
-    def test_long_lengths(self):
-        data = b'0123456789abcdef' * 40 + b'z' * 1000 + bytes(range(256))
-        self.assertEqual(decompress(compress(data)), data)
-
-    def test_malformed(self):
-        for bad in (bytes.fromhex('f1'), bytes.fromhex('10'), bytes.fromhex('1041ff00'),
-                    bytes.fromhex('104100')):
-            with self.assertRaises(ValueError, msg=bad.hex()):
-                decompress(bad)
-"""    
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,47 @@
+{
+    "psname_full": "FENDER  CLEAN   ",
+    "psslot": "01",
+    "dspUnits": [
+        {
+            "bypass": false,
+            "type": "medium",
+            "du_name": "SimpleCompressor",
+            "bypassType": "Post",
+            "du_type": "stomp"
+        },
+        {
+            "du_name": "Passthru",
+            "du_type": "mod"
+        },
+        {
+            "gateDetectorPosition": "jack",
+            "cabsimType": "65twn",
+            "bright": true,
+            "mid": 0.5,
+            "treb": 0.342816,
+            "du_type": "amp",
+            "gain": 0.337255,
+            "volume": -11.12674,
+            "bass": 0.555556,
+            "bias": 0.5,
+            "gatePreset": "off",
+            "sag": "match",
+            "du_name": "Twin65"
+        },
+        {
+            "du_name": "Passthru",
+            "du_type": "delay"
+        },
+        {
+            "bypass": false,
+            "tone": 1,
+            "wetLvl": 0.5,
+            "decay": 0.388889,
+            "dwell": 0.28889,
+            "diffuse": 1,
+            "du_name": "Spring65",
+            "bypassType": "Pre",
+            "du_type": "reverb"
+        }
+    ]
+}

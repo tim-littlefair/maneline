@@ -148,7 +148,7 @@ def generate_svg(
 
 def display_method_web(svg_fn):
     logger.info(">update_console_image.display_method_web")
-    webbrowser.get("firefox").open_new_tab("file://" + os.path.join(_session_dir,svg_fn))
+    webbrowser.get("firefox").open("file://" + os.path.join(_session_dir,svg_fn), new=0)
     logger.info("<update_console_image.display_method_web")
 
 if __name__ == "__main__":

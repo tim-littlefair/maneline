@@ -39,7 +39,7 @@
                 "_fuseValueU16b": 16448,
                 "_fuseRawFloatValue": 0.2480315
             },
-            "name": "Compressor",
+            "du_name": "Compressor",
             "threshold": 0.449,
             "releaseTime#details": {
                 "_fuseValueU8": 93,
@@ -51,7 +51,7 @@
                 "_fuseValueU16b": 23901,
                 "_fuseRawFloatValue": 0.36220473
             },
-            "type": "stomp",
+            "du_type": "stomp",
             "ratio#details": {
                 "_fuseValueU8": 170,
                 "_fuseParamIndex": 2,
@@ -95,7 +95,7 @@
                 "_fuseValueU16b": 51657,
                 "_fuseRawFloatValue": 0.78740156
             },
-            "type": "amp",
+            "du_type": "amp",
             "powerSupply": 1,
             "gain": 0.669,
             "middle#details": {
@@ -237,7 +237,7 @@
                 "_fuseValueU16b": 43947,
                 "_fuseRawFloatValue": 0.6692913
             },
-            "name": "57Deluxe",
+            "du_name": "57Deluxe",
             "other_14#details": {
                 "_fuseValueU8": 1,
                 "_fuseParamIndex": 14,
@@ -292,7 +292,7 @@
             },
             "tone": 0.693,
             "level": 0.319,
-            "name": "LargeHall",
+            "du_name": "LargeHall",
             "dwell#details": {
                 "_fuseValueU8": 128,
                 "_nineTickKnobPos": 5.5,
@@ -315,7 +315,7 @@
             },
             "decay": 0.256,
             "dwell": 0.5,
-            "type": "reverb",
+            "du_type": "reverb",
             "decay#details": {
                 "_fuseValueU8": 66,
                 "_nineTickKnobPos": 3.3,

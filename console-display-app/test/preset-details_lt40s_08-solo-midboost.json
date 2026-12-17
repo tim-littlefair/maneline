@@ -1,0 +1,60 @@
+{
+    "psname_full": "SOLO    MIDBOOST",
+    "psslot": "08",
+    "dspUnits": [
+        {
+            "bypass": false,
+            "high": 0,
+            "low": 0,
+            "highmid": 1.5,
+            "mid": 11.000001,
+            "lowmid": 2.5,
+            "du_name": "FiveBandEq1",
+            "bypassType": "Post",
+            "du_type": "stomp",
+            "gain": 0
+        },
+        {
+            "du_name": "Passthru",
+            "du_type": "mod"
+        },
+        {
+            "volume": -18.225922,
+            "bass": 0.662745,
+            "gateDetectorPosition": "jack",
+            "cabsimType": "57dlx",
+            "bias": 0.5,
+            "gatePreset": "off",
+            "sag": "match",
+            "mid": 0.898039,
+            "du_name": "Silvertone",
+            "treb": 0.67,
+            "du_type": "amp",
+            "gain": 1
+        },
+        {
+            "bypass": false,
+            "feedback": 0.25,
+            "noteDivision": "off",
+            "dlyTime": 0.06,
+            "stereoSpread": 0,
+            "wetLvl": 0.5,
+            "wowLevel": 0.5,
+            "du_name": "TapeDelayLite",
+            "bypassType": "Pre",
+            "du_type": "delay",
+            "tapTimeBPM": 999.999939
+        },
+        {
+            "bypass": false,
+            "tone": 0.5,
+            "level": 0.4006,
+            "decay": 0.5,
+            "dwell": 0.5,
+            "diffuse": 0.5,
+            "du_name": "SmallRoom",
+            "bypassType": "Pre",
+            "du_type": "reverb"
+        }
+    ]
+}
