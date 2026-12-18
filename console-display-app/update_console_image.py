@@ -51,7 +51,7 @@ def generate_qrcode_data_uri():
 
 def initialize(session_dir, ipaddr, console_display_method=None, port=8080, scheme="http"):
     global _run_dir, _session_dir, _ipaddr, _webui_url, _svg_template, _console_display_callback
-    logger.info(">update_console_image.initialize")
+    logger.debug(">update_console_image.initialize")
     if session_dir.endswith("test") is False:
         _run_dir = os.path.join(session_dir,"..")
         generate_icon_data_uri(_run_dir)
@@ -78,14 +78,13 @@ def initialize(session_dir, ipaddr, console_display_method=None, port=8080, sche
         _console_display_callback = display_method_web
     else:
         logger.info(f"no display invoked")
-    logger.info("<update_console_image.initialize")
+    logger.debug("<update_console_image.initialize")
 
 
 def update_console_image(event_list):
     global _run_dir, _session_dir, _ipaddr, _webui_url, _svg_template, _console_display_callback 
     global _amp_details_json_text, _preset_details_json_text   
-    logger.info(">update_console_image.update_console_image")
-    print("GPI")
+    logger.debug(">update_console_image.update_console_image")
     amp_details = None
     preset_details = None
     svg_fn = None
@@ -97,6 +96,7 @@ def update_console_image(event_list):
             (new_preset_details_json_text == _preset_details_json_text)
         ):
             # Nothing has changed => no need to update screen
+            logger.info("Neither JSON file has changed - screen will not be updated")
             pass
         else:
             _amp_details_json_text = new_amp_details_json_text
@@ -110,18 +110,22 @@ def update_console_image(event_list):
                     preset_details[f"psline{i+1}"] = sigchain_lines[i]
             svg_fn = generate_svg(amp_details, preset_details)
             if _console_display_callback is not None:
+                logger.info("Updating display")
                 _console_display_callback(svg_fn)
-    except FileNotFoundError:
+            else:
+                logger.info("No callback - display will not be updated")
+    except FileNotFoundError as e:
+        logger.exception(e)
         logger.info(f"session_dir: {_session_dir}")
         logger.info(f"amp: {amp_details}")
         logger.info(f"preset: {preset_details}")
         logger.info(f"svg_fn: {svg_fn}")
-    logger.info("<update_console_image.update_console_image")
+    logger.debug("<update_console_image.update_console_image")
 
 def generate_svg(
         amp_details, preset_details,
 ):
-    logger.info(">update_console_image.generate_svg")
+    logger.debug(">update_console_image.generate_svg")
     if amp_details is None:
         amp_details = {}
     if preset_details is None:
@@ -143,13 +147,13 @@ def generate_svg(
         svg_text = svg_text.replace(f"@{key}",preset_details.get(key,""))
     svg_fn = f"{_session_dir}/maneline_lcd-{time.time():.3f}.svg"
     open(svg_fn,"w").write(svg_text)
-    logger.info("<update_console_image.generate_svg")
+    logger.debug("<update_console_image.generate_svg")
     return svg_fn
 
 def display_method_web(svg_fn):
-    logger.info(">update_console_image.display_method_web")
+    logger.debug(">update_console_image.display_method_web")
     webbrowser.get("firefox").open("file://" + os.path.join(_session_dir,svg_fn), new=0)
-    logger.info("<update_console_image.display_method_web")
+    logger.debug("<update_console_image.display_method_web")
 
 if __name__ == "__main__":
     test_session_dir = os.path.realpath(sys.argv[1])

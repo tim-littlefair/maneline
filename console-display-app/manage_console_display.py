@@ -14,10 +14,28 @@ from watchdog.observers import Observer
 
 # Initialize the logger before importing other packages which log
 logger = logging.getLogger("console-display-app")
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.WARNING)
+logger.propagate=False
 
 import session_watcher
+import split_preset_name
+import summarize_signal_chain
 import update_console_image
+
+def _dump_logging_handlers():
+    # Disabled for now - comment out return if/when
+    # handler tree requires investigation
+    return
+    # Source - https://stackoverflow.com/a/55400327
+    # Posted by Mickey Perlstein, modified by community. See post 'Timeline' for change history
+    # Retrieved 2026-12-18, License - CC BY-SA 4.0
+    for k,v in  logging.Logger.manager.loggerDict.items()  :
+            print('+ [%s] {%s} ' % (str.ljust( k, 20)  , str(v.__class__)[8:-2]) )
+            if not isinstance(v, logging.PlaceHolder):
+                for h in v.handlers:
+                    print('     +++',str(h.__class__)[8:-2] )
+
+
 
 
 # Get local ip address
@@ -52,10 +70,12 @@ if __name__ == "__main__":
                 # defaults to current directory
                 run_dir="."
 
+        run_dir = os.path.realpath(run_dir)
         msw = session_watcher.SessionWatcher(run_dir)
 
         # We can't initialize the package which updates
         # the SVG until we have a session directory
+        _dump_logging_handlers()
         observer1 = Observer()
         observer1.schedule(msw,run_dir,recursive=True)
         observer1.start()
@@ -65,6 +85,7 @@ if __name__ == "__main__":
             time.sleep(3)
         observer1.stop()
         observer1.join()
+        _dump_logging_handlers()
 
         # The console image contains text and a barcode
         # for the URL of the app, so it needs to know the 
