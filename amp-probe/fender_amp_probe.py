@@ -1353,7 +1353,8 @@ STATUS_TEXT = {
 
 
 def cell(v):
-    return str('' if v is None else v).replace('|', '\\|').replace('\n', ' ')
+    # backslashes first, so a value's own backslash can't swallow the escape of a pipe
+    return str('' if v is None else v).replace('\\', '\\\\').replace('|', '\\|').replace('\n', ' ')
 
 
 def one_line(v, n=400):

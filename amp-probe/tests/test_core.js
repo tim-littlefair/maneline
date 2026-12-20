@@ -294,7 +294,22 @@ test('the printed report renders Markdown and escapes everything', () => {
   assert.ok(html.includes('<pre>&lt;b&gt;raw&lt;/b&gt; | 00 11</pre>'));
   assert.ok(html.includes('<blockquote>note &lt;script&gt;</blockquote>'));
   assert.ok(html.includes('<p>plain text</p>'));
-  assert.ok(!/<img|<script|<b>raw/.test(html));
+  // every '<' in the output starts one of the tags mdToHtml writes itself; the rest is escaped
+  const allowed = new Set(['h1', 'h2', 'h3', 'p', 'ul', 'li', 'blockquote', 'br', 'pre', 'code', 'b',
+    'table', 'thead', 'tbody', 'tr', 'th', 'td']);
+  for (const part of html.split('<').slice(1)) {
+    const name = part.match(/^\/?([a-z0-9]+)>/);
+    assert.ok(name && allowed.has(name[1]), '<' + part.slice(0, 20));
+  }
+  assert.ok(!html.includes('<b>raw'));
+});
+
+test('table cells keep backslashes and pipes from the values', () => {
+  const vals = ['a\\', 'b\\|c', '|', '\\\\', 'line\nbreak'];
+  const row = '| ' + vals.map(P.cell).join(' | ') + ' |';
+  const shown = vals.map(v => v.replace('\n', ' '));
+  const html = P.mdToHtml(['| v | w | x | y | z |', '| --- | --- | --- | --- | --- |', row].join('\n'));
+  assert.ok(html.includes('<tbody><tr>' + shown.map(v => `<td>${v}</td>`).join('') + '</tr></tbody>'), html);
 });
 
 test('Linux lines find the amp, prefer LE, and the cleanup puts it back, from any shell', () => {
