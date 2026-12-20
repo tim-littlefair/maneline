@@ -305,9 +305,9 @@ test('the printed report renders Markdown and escapes everything', () => {
 });
 
 test('table cells keep backslashes and pipes from the values', () => {
-  const vals = ['a\\', 'b\\|c', '|', '\\\\', 'line\nbreak'];
+  const vals = ['a\\', 'b\\|c', '|', '\\\\', 'two\nline\nbreaks'];
   const row = '| ' + vals.map(P.cell).join(' | ') + ' |';
-  const shown = vals.map(v => v.replace('\n', ' '));
+  const shown = vals.map(v => v.replace(/\n/g, ' '));
   const html = P.mdToHtml(['| v | w | x | y | z |', '| --- | --- | --- | --- | --- |', row].join('\n'));
   assert.ok(html.includes('<tbody><tr>' + shown.map(v => `<td>${v}</td>`).join('') + '</tr></tbody>'), html);
 });
