@@ -1822,7 +1822,8 @@ async function framedControl(s, r) {
 
 // ---- report ---------------------------------------------------------------------------
 const STATUS_TEXT = { ok: 'OK', partial: 'partly', noanswer: 'no answer', failed: 'failed', skipped: 'skipped', info: 'info', warn: 'check' };
-const cell = v => String(v ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+// backslashes first, so a value's own backslash can't swallow the escape of a pipe
+const cell = v => String(v ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
 // Linux: shell lines that free the amp's LE link before connecting, and that undo it.
 // A web page never learns the device's address, but it knows the name the tester chose,
@@ -1876,7 +1877,18 @@ function linuxCleanupCommands() {
 function mdToHtml(md) {
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const inline = t => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-  const cells = row => row.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+  // split a table row at unescaped pipes; \\ and \| stand for \ and | (as cell() writes them)
+  const cells = row => {
+    const s = row.trim().replace(/^\|/, ''), out = [];
+    let c = '';
+    for (let k = 0; k < s.length; k++) {
+      if (s[k] === '\\' && (s[k + 1] === '\\' || s[k + 1] === '|')) c += s[++k];
+      else if (s[k] === '|') { out.push(c.trim()); c = ''; }
+      else c += s[k];
+    }
+    if (c.trim()) out.push(c.trim());
+    return out;
+  };
   const lines = md.split('\n'), out = [];
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
@@ -2039,7 +2051,7 @@ function buildReport(st) {
 if (typeof module === 'object' && module.exports) {
   module.exports = { PROBE_VERSION, CONFIG, SCHEMA, UUID, FAMILIES, FAMILY_BY_SERVICE, setSpeed, hex, fromHex, concat,
     varint, parseFields, encodeMsg, decodeMessage, lz4Block, Privacy, Session, Results, toFrames,
-    gtMsg, toneMsg, modal, gtRead, gtControl, framedRead, framedControl, buildReport, trafficLog, mdToHtml, linuxPrepCommands, linuxCleanupCommands };
+    gtMsg, toneMsg, modal, gtRead, gtControl, framedRead, framedControl, buildReport, trafficLog, cell, mdToHtml, linuxPrepCommands, linuxCleanupCommands };
 }
 </script>
 
