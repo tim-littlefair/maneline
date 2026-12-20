@@ -30,9 +30,8 @@ _preset_details_json_text = None
 def generate_icon_data_uri(run_dir):
     global _run_dir, _icon_data_uri
     icon_png_fn = f"{run_dir}/web_ui/_static/maneline-icon-512x512.png"
-    print(icon_png_fn)
     generation_outcome = subprocess.run(
-        f"cat {run_dir}/web_ui/_static/maneline-icon-512x512.png|base64 --wrap=0",
+        f"cat {icon_png_fn}|base64 --wrap=0",
         shell=True, capture_output=True, text=True
     )
     icon_data_base64=generation_outcome.stdout
@@ -114,6 +113,12 @@ def update_console_image(event_list):
                 _console_display_callback(svg_fn)
             else:
                 logger.info("No callback - display will not be updated")
+    except json.JSONDecodeError as e:
+        logger.info("JSON decode failed at %d.%d",e.lineno, e.colno)
+        logger.info(f"session_dir: {_session_dir}")
+        logger.info(f"amp: {amp_details}")
+        logger.info(f"preset: {preset_details}")
+        logger.info(f"svg_fn: {svg_fn}")
     except FileNotFoundError as e:
         logger.exception(e)
         logger.info(f"session_dir: {_session_dir}")
