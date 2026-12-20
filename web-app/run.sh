@@ -1,5 +1,15 @@
 #!/bin/bash
 
+if [ "$1" = "--separate-cda-terminal" ]
+then
+    separate_cda_terminal="konsole --noclose --new-tab -e"
+    separate_cda_command="python console-display-app/manage_console_display.py . --web" 
+elif [ ! -z "$1" ]
+then
+    echo Unexpected parameters [$*]
+    exit 1
+fi
+
 exit_wait_sleep_length=5
 
 # We are now using Lua 5.4.
@@ -21,8 +31,6 @@ fi
 # the CWD at start time is a symlink, we need to
 # chdir to the symlink target so that relative
 # links in the Lua work as they need to.
-
-#and On the development workstation,
 if [ -z $RUN_DIR ]
 then
     # When running on RPi, up-to-date copies of
@@ -55,11 +63,20 @@ then
   # TODO: something more intentional  
   python console-display-app/manage_console_display.py . --fb-both &
   cda_pid=$!
+  echo Console display being managed by process $cda_pid
+elif [ ! -z "$separate_cda_command" ]
+then
+  nohup $separate_cda_terminal $separate_cda_command & 
+  cda_pid=$!
+  echo Console display in separate window being managed by process $cda_pid
+  echo Press ENTER to continue, ctrl-C to abort
+  read -e -t5
 else
   python console-display-app/manage_console_display.py . --web &
   cda_pid=$!
+  echo Console display being managed by process $cda_pid
 fi
-echo Console display being managed by process $cda_pid
+
 sleep 5
 
 cd ./lua

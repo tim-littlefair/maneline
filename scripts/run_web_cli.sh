@@ -95,7 +95,7 @@ check_webhome() {
 
 check_webhome
 cd $rundir
-RUN_DIR=$rundir LOCAL_BROWSER=0 sh ./run.sh $rundir
+RUN_DIR=$rundir LOCAL_BROWSER=0 sh ./run.sh $*
 
 
 
