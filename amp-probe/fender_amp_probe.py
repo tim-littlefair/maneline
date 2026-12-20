@@ -35,7 +35,7 @@ from pathlib import Path
 PROBE_VERSION = '1.21'
 CONFIG = {
     'email': 'joachim.banzhaf@gmail.com',  # address for sending by email; not offered while empty
-    'issues': 'https://github.com/tim-littlefair/maneline/issues/new',
+    'issues': 'https://github.com/tim-littlefair/maneline/issues/171',
 }
 
 
