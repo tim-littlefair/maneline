@@ -55,7 +55,7 @@ def _render_param(param_details, param_name):
         (param_name.startswith("other")) or
         ("#" in param_name) or
         (param_name in ( 
-            "bypass", "bypassType", "cabsimType", 
+            "bypass", "bypassType", "cab", "cabsimType", 
             "gateDetectorPosition", "gatePreset"
         ))
     ):
@@ -128,11 +128,14 @@ def summarize_signal_chain(preset_details, max_lines=7, max_line_length=90):
             del du[param_name]
         retval += [ unit_description_sio.getvalue() ]
     # Iterate the lines backwards looking for ones which need to be split:
-    for i in range(len(retval)-1, -1, -1):
+    i = len(retval)
+    while(i>0):
+        i = i - 1
         if len(retval[i])>max_line_length:
             split_pos = retval[i][0:max_line_length-4].rfind(' ')
-            retval.insert(i+1,"... " + retval[i][split_pos+1:])
-            retval[i] = retval[i][0:split_pos]
+            retval.insert(i+1,"> " + retval[i][split_pos+1:])
+            retval[i] = retval[i][0:split_pos]+" ..."
+            i = len(retval)
     if False and len(unit_description_sio.getvalue()) + len(param_rendered) > max_line_length:
         retval += [ unit_description_sio.getvalue() ]
         # Create a second line for the amp for additional params
