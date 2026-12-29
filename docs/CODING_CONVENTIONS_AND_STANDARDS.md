@@ -37,6 +37,7 @@ but I will consider doing some macOS testing and minor rework to resolve issues 
 if/when I am preparing for a 0.4.0 release.
 
 <span style="color:red; font-size:large; font-weight:bold">
+
 This project is experimental, depends on many third-party software components,
 some of which may be described as: bleeding-edge; not-well-secured; 
 no-longer-maintained; or generally inappropriate-to-deploy-on-a-device-used-for-work.
@@ -56,6 +57,7 @@ In the opinion of the primary developer of this software,
 on any machine used for work including a corporate desktop or laptop or any machine
 which holds local credentials for login, API or VPN access to any corporate resource 
 of any employer/customer.
+
 </span>
 
 ## Component architecture
@@ -194,7 +196,7 @@ for experimental or convenience purposes.
 The '[Zen of Python](https://peps.python.org/pep-0020/)' rules are recommended 
 for source code of this project in all languages.
 
-In particular Readability is more important than efficiency, compactness, and 
-practically everything else except correctness.
+In particular Readability is more important than Efficiency, Compactness, and 
+practically everything else except Correctness.
 
 
