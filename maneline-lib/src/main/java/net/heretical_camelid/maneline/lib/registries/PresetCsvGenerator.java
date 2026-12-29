@@ -23,15 +23,26 @@ class PresetCsvGenerator implements PresetRegistry.Visitor {
     public void visitRecord(int slotIndex, Object record) {
         PresetRecord prb = (PresetRecord) record;
         assert prb != null;
+        String moduleTypes[] = new String[5];
+        // Fill the moduleTypes array from the back to the front
+        int nextSlotToFill=4;
+        for(int i=4;i>=0;--i) {
+            String modTypeAndName = prb.moduleTypeAndName(i);
+            if(modTypeAndName == null) {
+                // continue;
+                moduleTypes[nextSlotToFill] = "-passthru-";
+                nextSlotToFill--;
+            } else {
+                moduleTypes[nextSlotToFill] = modTypeAndName.split(":")[0];
+                nextSlotToFill--;
+            }
+        }
+
         m_stringBuilder.append(String.format(
             DATA_LINE_FORMAT,
             slotIndex,
             prb.displayName(),
-            ("stomp"),
-            ("mod"),
-            ("amp"),
-            ("delay"),
-            ("reverb"),
+            moduleTypes[0], moduleTypes[1], moduleTypes[2],moduleTypes[3],moduleTypes[4],
             prb.audioHash()
         ));
     }

@@ -45,9 +45,8 @@ public class PresetRecord {
     }
 
     public String moduleTypeAndName(int i) {
-        DspModule m = m_preset.signalChain().get(i);
-        if(m!=null) {
-            return m.typeAndName();
+        if(i<m_preset.signalChain().size()) {
+            return m_preset.signalChain().get(i).typeAndName();
         } else {
             return null;
         }
