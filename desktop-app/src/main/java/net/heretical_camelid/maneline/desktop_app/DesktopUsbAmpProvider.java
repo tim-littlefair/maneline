@@ -6,6 +6,7 @@ import net.heretical_camelid.maneline.lib.AbstractMessageProtocolBase;
 import net.heretical_camelid.maneline.lib.ClassicSeriesProtocol;
 import net.heretical_camelid.maneline.lib.LTSeriesProtocol;
 import net.heretical_camelid.maneline.lib.interfaces.IAmpProvider;
+import net.heretical_camelid.maneline.lib.interfaces.IDeviceTransport;
 import net.heretical_camelid.maneline.lib.registries.PresetRegistry;
 import net.heretical_camelid.maneline.lib.registries.SuiteRecord;
 import net.heretical_camelid.maneline.lib.registries.SuiteRegistry;
@@ -77,7 +78,7 @@ public class DesktopUsbAmpProvider implements IAmpProvider, HidServicesListener
     // and macOS.
     // If unknown devices with PID's  in this range are discovered, the software
     // will attempt to operate with them using protocols emulating FenderFUSE.
-    // The term 'classic' will be used to refer to this generation of devices.
+    // Maneline uses the term 'classic' to refer to this generation of devices.
     final private static int MUSTANG_CLASSIC_PID_MIN = 0x0001;
     final private static int MUSTANG_I_V2_PID = 0x14;
     final private static int MUSTANG_CLASSIC_PID_MAX = 0x001f;
@@ -430,13 +431,17 @@ public class DesktopUsbAmpProvider implements IAmpProvider, HidServicesListener
      * @return True if the device is now initialised for use
      */
     private boolean handleInitialise(HidDevice hidDevice) {
-        m_protocol.setDeviceTransport(new DeviceTransportHid4Java(hidDevice));
+        IDeviceTransport usbHidTransport = new DeviceTransportHid4Java(hidDevice);
+        m_protocol.setDeviceTransport(usbHidTransport);
         String[] firmwareVersionEtc = new String[] { null };
         int startupStatus = m_protocol.doStartup(firmwareVersionEtc);
         m_firmwareVersion = m_protocol.getFirmwareVersion();
         saveAmpDetailsJson(hidDevice);
 
-        System.out.println("Requesting presets - should take about 5 seconds");
+        System.out.println(String.format(
+            "Requesting presets - might take %s",
+            usbHidTransport.startupPresetRetrievalTimeString()
+        ));
         int presetNamesStatus = m_protocol.getPresetNamesList(m_presetRegistry);
         if(startupStatus!=0 || presetNamesStatus!=0) {
             System.out.println("doStartup returned " + startupStatus);

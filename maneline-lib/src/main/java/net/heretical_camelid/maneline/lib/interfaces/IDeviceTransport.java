@@ -8,5 +8,6 @@ package net.heretical_camelid.maneline.lib.interfaces;
 public interface IDeviceTransport {
     int read(byte[] packetBuffer);
     int write(byte[] commandBytes);
+    String startupPresetRetrievalTimeString();
     String getLastErrorMessage();
 }
